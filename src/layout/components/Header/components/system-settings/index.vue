@@ -1,5 +1,6 @@
 <template>
-  <a-drawer :width="340" :visible="props.systemOpen" @ok="handleCancel" @cancel="handleCancel" unmount-on-close>
+  <!-- 设置项即时生效，隐藏底部确定/取消按钮，避免"取消未还原"的误导（issue #8） -->
+  <a-drawer :width="340" :visible="props.systemOpen" @cancel="handleCancel" :footer="false" unmount-on-close>
     <template #title> {{ $t(`system.system settings`) }} </template>
     <div>
       <div>
