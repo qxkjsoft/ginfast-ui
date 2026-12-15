@@ -27,4 +27,16 @@ describe("serializeParams", () => {
         expect(result).not.toContain("deptIds[0]");
         expect(result).not.toContain("deptIds[1]");
     });
+
+    it("空串不下发（下拉清除后残留的 channelId= 会被后端指针绑成 0 误过滤）", () => {
+        expect(serializeParams({ channelId: "", pageNum: 1 })).toBe("pageNum=1");
+    });
+
+    it("null 不下发", () => {
+        expect(serializeParams({ channelId: null, pageNum: 1 })).toBe("pageNum=1");
+    });
+
+    it("0 与 false 是真实筛选值必须保留", () => {
+        expect(serializeParams({ status: 0, flag: false })).toBe("status=0&flag=false");
+    });
 });
