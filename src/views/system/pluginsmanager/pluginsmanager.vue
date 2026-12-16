@@ -23,7 +23,7 @@
         </template>
       </s-layout-tools>
 
-      <a-row :gutter="[16, 16]" style="padding: 16px 0">
+      <a-row :gutter="[16, 16]" class="plugin-card-row" style="padding: 16px 0">
         <a-col :xs="24" :sm="12" :md="8" :lg="6" v-for="plugin in filteredPlugins" :key="plugin.folderName">
           <a-card hoverable @click="viewDetail(plugin)">
             <template #cover>
@@ -38,7 +38,7 @@
               <a-descriptions-item label="版本">{{ plugin.version }}</a-descriptions-item>
               <a-descriptions-item label="作者">{{ plugin.author }}</a-descriptions-item>
               <a-descriptions-item label="描述">
-               {{ truncateString(plugin.description, 18) }}
+                <div class="plugin-desc">{{ truncateString(plugin.description, 18) }}</div>
               </a-descriptions-item>
             </a-descriptions>
           </a-card>
@@ -283,5 +283,28 @@ onMounted(() => {
   &:hover {
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
   }
+}
+
+.plugin-card-row {
+  // 覆盖 arco 默认的 arco-row-align-start，让同行各列拉伸为等高
+  align-items: stretch;
+
+  :deep(.arco-col) {
+    display: flex;
+  }
+
+  // 卡片等宽、撑满列高
+  :deep(.arco-card) {
+    width: 100%;
+  }
+}
+
+// 描述最多 2 行，超出省略；不足 2 行也撑到 2 行高，保证所有卡片等高
+.plugin-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 44px;
 }
 </style>
