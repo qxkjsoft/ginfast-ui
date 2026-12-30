@@ -140,6 +140,24 @@ export const deleteMenusAPI = (menuIds: number[]) => {
     return http.request<BaseResult>("delete", baseUrlApi("sysMenu/batchDelete"), { data: {menuIds}});
 };
 
+// 刷新用户权限的逐角色汇总
+export interface RolePermissionSummary {
+    roleId: number;
+    roleName: string;
+    apiCount: number; // 该角色重建后的接口权限数
+}
+
+export interface RefreshPermissionsResult {
+    roles: RolePermissionSummary[];
+    roleCount: number;
+    policyCount: number; // 重建后的权限规则总数
+}
+
+// 刷新用户权限(全量重建所有角色的 casbin API 权限:按当前菜单-接口绑定,缺失的补上、多余的移除)
+export const refreshPermissionsAPI = () => {
+    return http.request<BaseResult<RefreshPermissionsResult>>("post", baseUrlApi("sysMenu/refreshPermissions"));
+};
+
 
 
 // 导出菜单（params: { menuIds: number[], includeChildren?: boolean }；includeChildren 为 false 时仅导出勾选节点本身，默认含所有子级）

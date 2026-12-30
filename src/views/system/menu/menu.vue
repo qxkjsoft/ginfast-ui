@@ -70,6 +70,12 @@
                             <template #icon><icon-delete /></template>
                             <span>批量删除</span>
                         </a-button>
+
+                        <!-- 刷新用户权限:全量重建所有角色的 casbin API 权限(页面本身仅管理员可见,不再细分按钮权限) -->
+                        <a-button type="outline" status="danger" @click="onRefreshPermissions">
+                            <template #icon><icon-refresh /></template>
+                            <span>刷新用户权限</span>
+                        </a-button>
                     </a-space>
                 </template>
             </s-layout-tools>
@@ -471,7 +477,7 @@
 import { HIDE_OPTIONS, DISABLE_OPTIONS } from "@/config/dictOptions";
 import SApiPermission from "@/components/s-api-permission/index.vue";
 import SMenuRestoreModal from "@/components/s-menu-restore-modal/index.vue";
-import { type MenuItem, getMenuListAPI, addMenuAPI, updateMenuAPI, deleteMenuAPI, exportMenuAPI, importMenuAPI, deleteMenusAPI, backupMenuAPI, type ImportResult } from "@/api/menu";
+import { type MenuItem, getMenuListAPI, addMenuAPI, updateMenuAPI, deleteMenuAPI, exportMenuAPI, importMenuAPI, deleteMenusAPI, backupMenuAPI, refreshPermissionsAPI, type ImportResult } from "@/api/menu";
 import useGlobalProperties from "@/hooks/useGlobalProperties";
 import { deepClone, getPascalCase } from "@/utils";
 import { useDevicesSize } from "@/hooks/useDevicesSize";
@@ -927,6 +933,27 @@ const onBatchDelete = () => {
             } catch (error) {
                 console.error(error);
                 arcoMessage("error", "批量删除失败");
+            }
+        }
+    });
+};
+
+// 刷新用户权限:全量重建所有角色的 casbin API 权限(缺失的补上、多余的移除),
+// 用于修复手工 SQL 注册接口只落 sys_api/sys_menu_api 未触发策略重算等场景的权限漂移
+const onRefreshPermissions = () => {
+    Modal.confirm({
+        title: "刷新用户权限",
+        content: "将按当前「角色勾选菜单→菜单接口绑定」重建所有角色的接口权限：缺失的补上、多余的移除。确认执行？",
+        okText: "确认刷新",
+        cancelText: "取消",
+        onOk: async () => {
+            try {
+                const res = await refreshPermissionsAPI();
+                const d = res.data;
+                arcoMessage("success", `已刷新 ${d?.roleCount ?? 0} 个角色 / ${d?.policyCount ?? 0} 条权限规则`);
+            } catch (error) {
+                console.error(error);
+                arcoMessage("error", "刷新用户权限失败");
             }
         }
     });
