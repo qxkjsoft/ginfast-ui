@@ -150,10 +150,12 @@ export interface RolePermissionSummary {
 export interface RefreshPermissionsResult {
     roles: RolePermissionSummary[];
     roleCount: number;
-    policyCount: number; // 重建后的权限规则总数
+    policyCount: number; // 重建后的接口权限规则总数
+    bindingAdded: number; // 补建的用户角色绑定数
+    bindingRemoved: number; // 清理的失效用户角色绑定数
 }
 
-// 刷新用户权限(全量重建所有角色的 casbin API 权限:按当前菜单-接口绑定,缺失的补上、多余的移除)
+// 刷新用户权限(重建所有角色的 casbin API 权限+按用户角色关联同步用户角色绑定,缺失的补上、多余的移除)
 export const refreshPermissionsAPI = () => {
     return http.request<BaseResult<RefreshPermissionsResult>>("post", baseUrlApi("sysMenu/refreshPermissions"));
 };

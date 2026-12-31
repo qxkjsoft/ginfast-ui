@@ -938,19 +938,22 @@ const onBatchDelete = () => {
     });
 };
 
-// 刷新用户权限:全量重建所有角色的 casbin API 权限(缺失的补上、多余的移除),
-// 用于修复手工 SQL 注册接口只落 sys_api/sys_menu_api 未触发策略重算等场景的权限漂移
+// 刷新用户权限:重建所有角色的 casbin API 权限+按用户角色关联同步用户角色绑定(缺失的补上、多余的移除),
+// 用于修复手工 SQL 建号/授权只落业务表未写 casbin 等场景的权限漂移
 const onRefreshPermissions = () => {
     Modal.confirm({
         title: "刷新用户权限",
-        content: "将按当前「角色勾选菜单→菜单接口绑定」重建所有角色的接口权限：缺失的补上、多余的移除。确认执行？",
+        content: "将重建所有角色的接口权限，并按用户角色关联同步角色绑定：缺失的补上、多余的移除。确认执行？",
         okText: "确认刷新",
         cancelText: "取消",
         onOk: async () => {
             try {
                 const res = await refreshPermissionsAPI();
                 const d = res.data;
-                arcoMessage("success", `已刷新 ${d?.roleCount ?? 0} 个角色 / ${d?.policyCount ?? 0} 条权限规则`);
+                arcoMessage(
+                    "success",
+                    `已刷新 ${d?.roleCount ?? 0} 个角色 / ${d?.policyCount ?? 0} 条权限规则 / 用户角色绑定 补${d?.bindingAdded ?? 0} 清${d?.bindingRemoved ?? 0}`
+                );
             } catch (error) {
                 console.error(error);
                 arcoMessage("error", "刷新用户权限失败");
